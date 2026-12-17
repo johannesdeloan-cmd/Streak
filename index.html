@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streak</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Streak">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="claude:search" content="Streak è un tracker di obiettivi giornalieri in italiano. Si scelgono le missioni, si spuntano e la fiamma dei giorni consecutivi avanza, con un calendario mensile.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f2f7;--card:#fff;--ink:#111114;--mute:#6c6c74;--on:#ff7a1a;--soft:#ffe0c7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#9a9aa2;--soft:#4a2a12;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#9a9aa2;--soft:#4a2a12;color-scheme:dark}
+*{box-sizing:inherit;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px -apple-system,system-ui,sans-serif}
+main,#hi{max-width:420px;margin:auto;padding:18px 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:24px}
+#fl{font-size:24px;font-weight:800;color:var(--on)}
+section,.m,#f{background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px}
+#nav{display:flex;justify-content:space-between;align-items:center;font-weight:700;text-transform:capitalize}
+#cal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;font-size:12px;color:var(--mute);text-transform:capitalize}
+#cal div{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;align-content:start}
+#cal b{grid-column:1/-1}
+#cal span{position:relative;width:9px;height:9px;justify-self:center;border-radius:50%;background:var(--bg)}
+#cal .ok{background:var(--on)}
+#fl{text-align:center;font-size:22px;font-weight:800;color:var(--on)}
+.fire{display:inline-block;font-size:44px;animation:fire .9s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes fire{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.15) rotate(4deg)}}
+#cal .r::after{content:'';position:absolute;left:8px;top:3px;width:8px;height:3px;background:var(--on)}
+#cal .now{box-shadow:0 0 0 1px var(--on)}
+#mc{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:8px;text-align:center;font-size:12px;color:var(--mute)}
+#mc span{height:28px;line-height:28px;border-radius:14px}
+#mc .ok{background:var(--on);color:#fff;font-weight:700}
+#mc .l{border-top-left-radius:0;border-bottom-left-radius:0}
+#mc .r{border-top-right-radius:0;border-bottom-right-radius:0}
+#mc .now{box-shadow:inset 0 0 0 2px var(--on)}
+button,input{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--bg);padding:10px}
+input{width:100%;min-width:0}
+.m{display:flex;align-items:center;gap:10px}
+.m div{flex:1;overflow-wrap:anywhere}
+.m small{display:block;color:var(--mute)}
+.c{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--on);background:none}
+.c.on{background:var(--on);color:#fff}
+#p2,#n2,#pv,#nx{flex:none;width:36px;height:36px;padding:0;border-radius:50%;font-size:0;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/18px no-repeat}
+#n2,#nx{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+#m2{flex:1}
+.go{width:100%;background:var(--on);color:#fff;font-weight:700}
+#f>*,#hi>*{margin-top:8px}
+label{display:block;font-size:13px;color:var(--mute);text-align:center}
+.row{display:flex;gap:8px}.row>*{flex:1}
+select{width:100%;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--bg);padding:10px}
+button{transition:transform .1s}button:active{transform:scale(.92)}
+.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<form id="hi" hidden><h1>Come ti chiami?</h1><input id="nm" required maxlength="20" aria-label="Il tuo nome"><button class="go">Inizia</button></form>
+<main id="app" hidden>
+<header><h1 id="who"></h1><div><button id="bc" aria-label="Calendario">📅</button> <button id="bs" aria-label="Impostazioni">⚙️</button></div></header>
+<section id="fl"></section>
+<section id="set" hidden><form id="sf" class="row"><input id="nn" maxlength="20" required aria-label="Nuovo nome" placeholder="Nuovo nome"><button>Cambia</button></form><small id="left" role="status"></small><div class="row" style="margin-top:10px"><button id="bk">Copia backup</button><button id="rs">Ripristina</button></div><input id="bt" aria-label="Testo del backup" placeholder="Incolla qui il backup" style="margin-top:8px"></section>
+<section id="cp" hidden><div id="nav"><button id="pv" aria-label="Mese prima">‹</button><span id="mm"></span><button id="nx" aria-label="Mese dopo">›</button></div><div id="cal"></div></section>
+<section><div class="row" style="align-items:center;text-align:center;text-transform:capitalize"><button id="p2" aria-label="Mese prima">‹</button><b id="m2"></b><button id="n2" aria-label="Mese dopo">›</button></div><div id="mc"></div></section>
+<div id="list"></div>
+<button class="go" id="add">Nuovo obiettivo</button>
+<form id="f" hidden>
+<input id="n" placeholder="Cosa vuoi fare?" aria-label="Nome obiettivo" required maxlength="40">
+<div class="row"><label>Per quanti giorni<input id="q" type="number" min="1" max="365" value="30" required></label><label>Ora notifica<input id="o" type="time"></label></div>
+<div class="row" id="gg"></div>
+<select id="em" aria-label="Emoji"><option>⭐</option><option>💧</option><option>💪</option><option>🏃</option><option>📚</option><option>😴</option><option>🥗</option><option>🧘</option><option>🚭</option><option>🎮</option><option>🎬</option><option>🔥</option></select>
+<button class="go">Salva</button>
+</form>
+</main>
+<script>
+let s={name:'',h:[],ok:{}},off=0;
+try{s=JSON.parse(localStorage.getItem('streak2'))||s}catch(e){}
+const key=d=>d.toLocaleDateString('sv'),T=()=>key(new Date());
+const count=(h,k)=>Object.keys(h.d).filter(x=>x<k).length;
+const due=(h,d)=>key(d)>=h.s&&h.w.includes(d.getDay())&&count(h,key(d))<h.t;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function streak(){let n=0;for(let i=0;i<1000;i++){const d=new Date();d.setDate(d.getDate()-i);if(s.ok[key(d)])n++;else if(i&&(s.ok[key(d)]===0||s.h.some(h=>due(h,d))))break}return n}
+function link(h){const d=new Date(),[H,M]=h.o.split(':');d.setHours(H,M,0,0);for(let i=0;i<8&&(d<new Date()||!h.w.includes(d.getDay()));i++)d.setDate(d.getDate()+1);const f=x=>x.toLocaleString('sv').replace(/[-:]/g,'').replace(' ','T');return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:h.n,dates:f(d)+'/'+f(new Date(+d+9e5)),recur:'RRULE:FREQ=WEEKLY;COUNT='+h.t+';BYDAY='+h.w.map(i=>['SU','MO','TU','WE','TH','FR','SA'][i]),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone})}
+function save(){const a=s.h.filter(h=>due(h,new Date()));if(s.lock!=T()&&a.length&&a.every(h=>h.d[T()]))s.ok[T()]=1;else delete s.ok[T()];try{localStorage.setItem('streak2',JSON.stringify(s))}catch(e){}draw()}
+function draw(){
+hi.hidden=!!s.name;app.hidden=!s.name;
+who.textContent='Ciao '+s.name;const n0=streak(),past=n0-(s.ok[T()]?1:0);if(past>(s.best||0)){s.best=past;try{localStorage.setItem('streak2',JSON.stringify(s))}catch(e){}}fl.replaceChildren(el('span','fire','🔥'),' '+n0+'  🏆 '+Math.max(n0,s.best||0));
+const y=new Date().getFullYear()+off;mm.textContent=y;cal.replaceChildren();
+for(let M=0;M<12;M++){const m=new Date(y,M,1),g=el('div');g.append(el('b',0,m.toLocaleDateString('it',{month:'short'})));
+for(let i=(m.getDay()+6)%7;i--;)g.append(el('i'));
+for(let d=new Date(m);d.getMonth()==M;d.setDate(d.getDate()+1)){const k=key(d),c=el('span',k==T()?'now':'');
+if(s.ok[k]){c.classList.add('ok');const near=v=>{const x=new Date(d);x.setDate(x.getDate()+v);return s.ok[key(x)]};if(near(-1)&&d.getDay()!=1)c.classList.add('l');if(near(1)&&d.getDay()!=0)c.classList.add('r')}
+g.append(c)}cal.append(g)}
+month();
+list.replaceChildren();
+if(!s.h.length)list.append(el('div','m','Aggiungi il tuo primo obiettivo.'));
+s.h.forEach((h,j)=>{const t=T(),today=due(h,new Date()),r=el('div','m'),c=el('button','c'+(h.d[t]?' on':''),h.d[t]?'✓':''),tx=el('div',0,(h.e||'⭐')+' '+h.n),x=el('button',0,'✕'),done=Object.keys(h.d).length;
+c.disabled=!today;c.setAttribute('aria-label','Spunta '+h.n);
+c.dataset.j=j;c.onclick=()=>{if(t!=T())return draw();const was=s.ok[t];if(h.d[t]){if(Date.now()-h.d[t]>72e5)return alertBox('Passate 2 ore: spunta bloccata 🔒');delete h.d[t]}else h.d[t]=Date.now();save();list.querySelector('[data-j="'+j+'"]').classList.add('pop');if(!was&&s.ok[t]){fl.classList.add('pop');boom()}};fl.onanimationend=()=>fl.classList.remove('pop');
+tx.append(el('small',0,done>=h.t?'Completato 🏆':done+' di '+h.t+' giorni'+(today?'':', oggi no')));
+r.append(c,tx);
+if(h.o){const a=el('a',0,'🔔');a.href=link(h);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Promemoria');r.append(a)}
+x.setAttribute('aria-label','Elimina '+h.n);
+x.onclick=()=>{if(x.dataset.y){for(let i=1;i<1000;i++){const d=new Date();d.setDate(d.getDate()-i);if(!(key(d) in s.ok)&&s.h.some(g=>due(g,d)))s.ok[key(d)]=0}if(Date.now()-(h.c||0)>6e5&&due(h,new Date())&&!h.d[T()])s.lock=T();s.h.splice(j,1);save()}else{x.dataset.y=1;x.textContent='Elimina?'}};
+r.append(x);list.append(r)})}
+[1,2,3,4,5,6,0].forEach(i=>{const l=el('label',0,['D','L','M','M','G','V','S'][i]),c=el('input');c.type='checkbox';c.value=i;c.defaultChecked=true;l.append(c);gg.append(l)});
+hi.onsubmit=e=>{e.preventDefault();s.name=nm.value.trim();save()};
+add.onclick=()=>f.hidden=!f.hidden;
+function alertBox(x){const m=el('div','m',x);m.setAttribute('role','status');m.style.cssText='position:fixed;left:16px;right:16px;bottom:30px;z-index:9;border:2px solid var(--on)';document.body.append(m);setTimeout(()=>m.remove(),2200)}
+const changes=()=>(s.chg||[]).filter(x=>Date.now()-x<6048e5);
+const info=()=>left.textContent='Cambi rimasti questa settimana: '+Math.max(0,2-changes().length);
+bc.onclick=()=>{cp.hidden=!cp.hidden;set.hidden=true};
+bs.onclick=()=>{set.hidden=!set.hidden;cp.hidden=true;info()};
+sf.onsubmit=e=>{e.preventDefault();const v=nn.value.trim();if(!v||v==s.name||changes().length>=2)return info();s.chg=[...changes(),Date.now()];s.name=v;sf.reset();save();info()};
+let mo=0;
+function month(){const m=new Date();m.setDate(1);m.setMonth(m.getMonth()+mo);m2.textContent=m.toLocaleDateString('it',{month:'long',year:'numeric'});
+mc.replaceChildren(...['L','M','M','G','V','S','D'].map(x=>el('b',0,x)));
+for(let i=(m.getDay()+6)%7;i--;)mc.append(el('i'));
+for(let d=new Date(m);d.getMonth()==m.getMonth();d.setDate(d.getDate()+1)){const k=key(d),c=el('span',k==T()?'now':'',d.getDate());
+if(s.ok[k]){c.classList.add('ok');const near=v=>{const x=new Date(d);x.setDate(x.getDate()+v);return s.ok[key(x)]};if(near(-1)&&d.getDay()!=1)c.classList.add('l');if(near(1)&&d.getDay()!=0)c.classList.add('r')}
+mc.append(c)}}
+p2.onclick=()=>{mo--;month()};n2.onclick=()=>{mo++;month()};
+bk.onclick=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(s)))).split('').reverse().join(''),code=sign(b)+'.'+b;bt.value='';const no=()=>{bt.value=code;bt.select();alertBox('Copia a mano il codice qui sotto')};try{navigator.clipboard.writeText(code).then(()=>alertBox('Backup copiato: incollalo nelle Note'),no)}catch(e){no()}};
+const sign=x=>{let h=7;for(const c of 'streak'+x)h=Math.imul(h^c.charCodeAt(0),2654435761);return (h>>>0).toString(36)};
+rs.onclick=()=>{const old=s;try{const [k,b]=bt.value.trim().split('.');if(!b||sign(b)!==k)throw 0;const v=JSON.parse(decodeURIComponent(escape(atob(b.split('').reverse().join('')))));if(!v.name||!Array.isArray(v.h)||!v.ok)throw 0;s=v;save();bt.value='';alertBox('Backup ripristinato ✅')}catch(e){s=old;save();alertBox('Backup non valido: incolla tutto il testo')}};
+function boom(){const q=['Giornata chiusa, grande!','Fiamma salva 🔥','Macchina 💪','Oggi hai vinto tu 👑'],m=el('div',0,q[Math.random()*4|0]);m.setAttribute('role','status');m.style.cssText='position:fixed;left:16px;right:16px;top:40%;z-index:9;text-align:center;font-size:24px;font-weight:800;background:var(--card);border-radius:18px;padding:16px';document.body.append(m);setTimeout(()=>m.remove(),2200);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<60;i++){const p=el('i'),x=20+30*(i%3),y=20+10*(i%2),a=Math.random()*6.3,r=50+Math.random()*70;p.style.cssText=`position:fixed;left:${x}%;top:${y}%;width:7px;height:7px;border-radius:4px;pointer-events:none;z-index:10;opacity:0;background:hsl(${i%3*110+30},95%,58%)`;document.body.append(p);p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px)`,opacity:0}],{duration:1100,delay:i%3*250,easing:'ease-out'}).onfinish=()=>p.remove()}}
+let day=T();const tick=()=>{if(day!=T()){day=T();draw()}};setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
+pv.onclick=()=>{off--;draw()};nx.onclick=()=>{off++;draw()};
+f.onsubmit=e=>{e.preventDefault();const w=[...gg.querySelectorAll(':checked')].map(c=>+c.value);if(!w.length||!n.value.trim())return;s.h.push({c:Date.now(),e:em.value,n:n.value.trim(),t:+q.value,o:o.value,w,s:T(),d:{}});f.reset();f.hidden=true;save()};
+draw();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
